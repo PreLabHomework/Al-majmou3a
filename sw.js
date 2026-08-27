@@ -1,5 +1,5 @@
 /* Offline shell. Collection data lives in IndexedDB and never touches the cache. */
-const CACHE = 'majmoua-v13';
+const CACHE = 'majmoua-v14';
 const SHELL = [
   './',
   './index.html',

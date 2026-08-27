@@ -301,7 +301,15 @@ function setVariants(set) {
 const slug = x => String(x || '').toLowerCase().normalize('NFD')
   .replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
 
+/* A set written as "JP ..." is a Japanese printing. The English catalog does
+   not carry it, and the containment rule would otherwise let "JP Shiny
+   Treasure ex" match the English "Shiny Treasure ex", which is a different
+   card at a different price. Refuse outright so the row stays unmatched and
+   keeps its imported details instead of gaining a wrong price. */
+const foreignSet = x => /^(jp|jpn|japanese|cn|chinese|kr|korean)\b/i.test(String(x || '').trim());
+
 function setMatches(wantSet, gotSet) {
+  if (foreignSet(wantSet)) return false;
   if (!wantSet) return true;              // nothing to check against
   const g = slug(gotSet);
   if (!g) return false;
@@ -368,6 +376,11 @@ async function resolve(read, strict = false) {
     // expensive singles, where a confident wrong match beats no match only in
     // appearance.
     if (strict) {
+      // With neither a number nor a set there is nothing to verify against,
+      // so a name-only match would be a coin toss dressed up as a result.
+      // Refuse it: an unmatched row keeps its name and shows up in the retry
+      // banner, where a wrong row would quietly carry a wrong price forever.
+      if (!num && !(read.setName || '').trim()) return null;
       // The number came off a real record, so a match that disagrees is the
       // wrong card. The set has to agree too, otherwise a bare name search
       // can return a same-numbered card from an unrelated set and hand an
