@@ -43,22 +43,21 @@
       <h2 id="shelfTitle">All slabs</h2>
       <p id="tally"></p>
     </div>
+    <div class="tabs" id="tabs" role="group" aria-label="Photographed or not"></div>
     <div class="tools" role="search">
       <label class="find"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></svg><input id="q" type="search" placeholder="Cert number or name" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-label="Search by cert number or name"></label>
       <label class="sort"><span>Sort</span><select id="sort"><option value="value">Value</option><option value="grade">Grade</option><option value="name">Name</option><option value="new">Newest</option><option value="old">Oldest</option></select></label>
       <div class="chips" id="chips" role="group" aria-label="Grading company"></div>
     </div>
     <ul class="row" id="grid"></ul>
+    <div class="coming" id="coming" hidden>
+      <p id="comingNote"></p>
+      <table>
+        <thead><tr><th scope="col">Slab</th><th scope="col">Paid</th><th scope="col">Going for</th></tr></thead>
+        <tbody id="comingRows"></tbody>
+      </table>
+    </div>
     <p class="none" id="none" hidden></p>
-  </section>
-
-  <section class="coming" id="coming" aria-labelledby="comingTitle" hidden>
-    <h2 id="comingTitle">Bought, no photo yet</h2>
-    <p id="comingNote"></p>
-    <table>
-      <thead><tr><th scope="col">Slab</th><th scope="col">Paid</th><th scope="col">Going for</th></tr></thead>
-      <tbody id="comingRows"></tbody>
-    </table>
   </section>
 </main>
 

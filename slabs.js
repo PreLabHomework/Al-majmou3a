@@ -26,10 +26,11 @@ const GROUPS = [['all', 'All'], ['PSA', 'PSA'], ['CGC', 'CGC'], ['CN', 'Z Rating
 
 const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch { /* private mode */ } } };
 let cur = store.get('slabcur') === 'USD' ? 'USD' : 'QAR';
-let slabs = [], coming = [], prices = {}, list = [], now = null, stage = null, group = 'all', cameFrom = null;
+let slabs = [], coming = [], prices = {}, list = [], now = null, stage = null, group = 'all', tab = 'here', cameFrom = null;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const price = s => prices[s.id];
+const price = s => prices[s.id] || (s.usd ? s : undefined);
+const own = () => tab === 'here' ? slabs : coming;
 function money(usd) {
   const v = cur === 'QAR' ? usd * RATE : usd;
   return `${cur === 'QAR' ? 'QAR ' : '$'}${v.toLocaleString('en-US', v < 100 && cur === 'USD' ? { minimumFractionDigits: 2, maximumFractionDigits: 2 } : { maximumFractionDigits: 0 })}`;
@@ -60,8 +61,8 @@ function matching(all) {
   return all.filter(s => (group === 'all' || (group === 'other' ? !['PSA', 'CGC', 'CN', 'BGS'].includes(s.grader) : s.grader === group))
     && (!q || (s.cert && plain(s.cert).includes(q)) || words.every(w => s.hay.includes(w))));
 }
-function filtered() {
-  const out = matching(slabs);
+function filtered(all = slabs) {
+  const out = matching(all);
   const val = s => price(s)?.usd ?? -1, by = $('sort').value;
   const cmp = { value: (a, b) => val(b) - val(a), grade: (a, b) => gradeNum(b) - gradeNum(a) || val(b) - val(a), name: (a, b) => a.name.localeCompare(b.name) || val(b) - val(a), new: (a, b) => b.year - a.year || val(b) - val(a), old: (a, b) => a.year - b.year || val(b) - val(a) }[by];
   return out.sort(cmp);
@@ -78,32 +79,32 @@ function drawShelf() {
 <span class="stand"><img src="slabs/${s.id}-t.webp" alt="" width="340" height="557" ${i < 9 ? '' : 'loading="lazy" '}decoding="async"></span><span class="ledge"></span>
 <span class="tag"><span class="no${s.cert ? '' : ' miss'}">${s.cert ? hit(s.cert) : 'Number needed'}</span><span class="nm">${esc(s.name)}</span><span class="gv">${GRADER[s.grader].name} ${s.grade}</span>${p ? `<span class="pv">${money(p.usd)}</span>` : ''}${s.paid ? `<span class="gv">Paid ${money(s.paid)}</span>` : ''}</span></button></li>`;
   }).join('');
-  const q = $('q').value.trim();
-  const soon = drawComing();
-  $('none').hidden = list.length > 0 || soon > 0;
-  $('none').textContent = `Nothing matches "${q}". Try the cert number, or a name like Charizard or Old Maid.`;
-  $('tally').hidden = !!q; $('shelfTitle').textContent = q ? `${list.length} ${list.length === 1 ? 'slab' : 'slabs'} found` : 'All slabs';
+  const q = $('q').value.trim(), soon = filtered(coming), here = tab === 'here', shown = here ? list : soon, other = here ? soon : list;
+  drawComing(soon);
+  $('grid').hidden = !here; $('coming').hidden = here || !soon.length;
+  $('tabs').innerHTML = [['here', 'Photographed', list], ['ebay', 'No photo yet', soon]].map(([k, n, a]) => `<button type="button" data-t="${k}" aria-pressed="${k === tab}">${n}<i>${a.length}</i></button>`).join('');
+  $('none').hidden = shown.length > 0;
+  $('none').innerHTML = other.length ? `Nothing here, but <button type="button" data-t="${here ? 'ebay' : 'here'}">${other.length} under ${here ? 'No photo yet' : 'Photographed'}</button>.`
+    : q ? `Nothing matches "${esc(q)}". Try the cert number, or a name like Charizard or Old Maid.` : 'None from this grader.';
+  $('tally').hidden = !!q; $('shelfTitle').textContent = q ? `${list.length + soon.length} ${list.length + soon.length === 1 ? 'slab' : 'slabs'} found` : 'All slabs';
   where();
 }
 function drawTotals() {
-  const all = slabs.map(price).filter(Boolean), sum = all.reduce((t, p) => t + p.usd, 0);
-  $('worthSum').textContent = money(sum);
-  const sold = all.filter(p => p.kind !== 'raw').length, raw = all.length - sold, none = slabs.length - all.length;
-  const paid = slabs.filter(s => s.paid), same = paid.filter(s => price(s)?.kind === 'sold'), add = (a, f) => money(a.reduce((t, s) => t + f(s), 0));
-  $('tally').textContent = `${slabs.length} slabs. ${sold} are priced from graded sales, ${raw} at the ungraded card price, and ${none} have no price yet.`
+  const every = [...slabs, ...coming], priced = every.filter(price), add = (a, f) => money(a.reduce((t, s) => t + f(s), 0));
+  const paid = every.filter(s => s.paid), same = paid.filter(s => price(s)?.kind === 'sold');
+  $('worthSum').textContent = add(priced, s => price(s).usd);
+  $('tally').textContent = `${every.length} slabs, ${coming.length} of them bought on eBay and not photographed yet. ${every.length - priced.length} have no price, so they are not in the estimated value.`
     + (paid.length ? ` The ${paid.length} found in the eBay orders cost ${add(paid, s => s.paid)} with shipping. Of those, ${same.length} have sales in the same grade: they cost ${add(same, s => s.paid)} and now go for ${add(same, s => price(s).usd)}.` : '');
 }
 /* Paid for, but still on the way or not photographed. */
-function drawComing() {
-  const on = matching(coming), priced = on.filter(s => s.usd).length;
-  $('coming').hidden = !on.length;
-  $('comingNote').textContent = `${on.length} ${on.length === 1 ? 'slab' : 'slabs'}, on the way or waiting for a photo. ${money(on.reduce((t, s) => t + s.paid, 0))} paid with shipping. ${priced ? `${priced} of them can be priced so far.` : 'No tracked sales for these yet.'}`;
+function drawComing(on) {
+  const priced = on.filter(s => s.usd).length;
+  $('comingNote').textContent = `${on.length} ${on.length === 1 ? 'slab' : 'slabs'} on the way or waiting for a photo. ${money(on.reduce((t, s) => t + s.paid, 0))} paid with shipping. ${priced ? `${priced} of them can be priced so far.` : 'No tracked sales for these yet.'}`;
   $('comingRows').innerHTML = on.map(s => `<tr><th scope="row"><b>${esc(s.name)}</b><span>${esc([s.set + (s.number ? ` #${s.number.split('/')[0]}` : ''), s.year].filter(Boolean).join(', '))}</span><span>${GRADER[s.grader].name} ${s.grade}${s.cert ? `, ${hit(s.cert)}` : ''}</span></th><td>${money(s.paid)}<span>${day(s.paidOn)}</span></td><td>${s.usd ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${money(s.usd)}</a>${s.kind === 'sold' ? '' : `<span>${s.kind === 'raw' ? 'Ungraded card' : esc(s.basis)}</span>`}` : '<span>No price yet</span>'}</td></tr>`).join('');
-  return on.length;
 }
 function drawChips() {
   $('chips').innerHTML = GROUPS.map(([k, n]) => {
-    const c = slabs.filter(s => k === 'all' || (k === 'other' ? !['PSA', 'CGC', 'CN', 'BGS'].includes(s.grader) : s.grader === k)).length;
+    const c = own().filter(s => k === 'all' || (k === 'other' ? !['PSA', 'CGC', 'CN', 'BGS'].includes(s.grader) : s.grader === k)).length;
     return `<button type="button" data-g="${k}" aria-pressed="${k === group}">${n}<i>${c}</i></button>`;
   }).join('');
 }
@@ -183,6 +184,8 @@ $('turn').onclick = e => { const b = e.currentTarget, on = b.getAttribute('aria-
 $('view').addEventListener('keydown', e => { if (e.key === 'ArrowRight') step(1); else if (e.key === 'ArrowLeft') step(-1); else if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); stage?.flip(); } });
 $('worth').onclick = () => { cur = cur === 'QAR' ? 'USD' : 'QAR'; store.set('slabcur', cur); drawTotals(); drawPlacard(); drawShelf(); };
 $('chips').onclick = e => { const b = e.target.closest('button'); if (!b) return; group = b.dataset.g; drawChips(); drawShelf(); };
+const swap = e => { const b = e.target.closest('[data-t]'); if (!b) return; tab = b.dataset.t; if (!matching(own()).length) group = 'all'; drawChips(); drawShelf(); };
+$('tabs').onclick = swap; $('none').onclick = swap;
 $('sort').onchange = drawShelf;
 let typing; $('q').oninput = () => { clearTimeout(typing); typing = setTimeout(() => { drawShelf(); $('shelf').scrollIntoView({ block: 'start' }); }, 110); };
 $('q').onkeydown = e => { if (e.key === 'Enter') { clearTimeout(typing); drawShelf(); e.target.blur(); if (list.length === 1) openFrom(list[0]); } };

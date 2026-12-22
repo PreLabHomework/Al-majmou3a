@@ -104,8 +104,11 @@ dt { color: var(--clay); } dd { margin: 0; }
 @media (hover: hover) { .item:hover img { transform: translateY(-.35rem); } .btn:hover { border-color: var(--ink); } .btn.main:hover { background: #6f0f2c; border-color: #6f0f2c; } .stagebar button:hover, .handle button:hover { color: var(--maroon); } .handle [aria-pressed=true]:hover { color: #fff; } a:hover { color: var(--maroon); } .btn.main:hover { color: #fff; } }
 .none { padding: 2.5rem var(--edge); color: var(--clay); max-width: 50ch; }
 
-.coming { padding: 2.2rem var(--edge) 2.6rem; border-top: 1px solid var(--sand); }
-.coming h2 { margin: 0; font-size: 1.7rem; font-weight: 600; letter-spacing: -.015em; line-height: 1.2; } .coming > p { margin: .3rem 0 1.1rem; color: var(--clay); font-size: .95rem; max-width: 62ch; }
+.coming { padding: 1.2rem var(--edge) 2.6rem; } .coming > p { margin: 0 0 1.1rem; color: var(--clay); font-size: .95rem; max-width: 62ch; }
+.tabs { display: flex; gap: 1.6rem; margin: 1.1rem var(--edge) 0; border-bottom: 1px solid var(--sand); }
+.tabs button { min-height: 2.9rem; font-weight: 500; color: var(--clay); border-bottom: 3px solid transparent; margin-bottom: -1px; } .tabs button[aria-pressed=true] { color: var(--ink); border-color: var(--maroon); }
+.tabs i { font-style: normal; font-weight: 400; margin-left: .4em; font-variant-numeric: tabular-nums; }
+.none button { color: var(--maroon); text-decoration: underline; text-underline-offset: .22em; min-height: 2.75rem; }
 .coming table { width: 100%; max-width: 62rem; border-collapse: collapse; font-size: .92rem; font-variant-numeric: tabular-nums; }
 .coming th, .coming td { padding: .75rem 0; vertical-align: top; text-align: left; font-weight: 400; border-bottom: 1px solid var(--sand); } .coming td, .coming thead th + th { padding-left: .9rem; text-align: right; }
 .coming thead th { color: var(--clay); font-size: .85rem; padding-top: 0; white-space: nowrap; } .coming b { font-weight: 500; } .coming tbody span { display: block; color: var(--clay); font-size: .82rem; }
