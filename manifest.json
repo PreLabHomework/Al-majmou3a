@@ -1,13 +1,13 @@
 {
   "name": "Al Majmoua",
   "short_name": "Majmoua",
-  "description": "Scan Pokemon packs, track value in riyals, run a trade shelf.",
+  "description": "A collection of graded Pokemon slabs, searchable by cert number, with prices in riyals.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#1A0D12",
-  "theme_color": "#1A0D12",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }

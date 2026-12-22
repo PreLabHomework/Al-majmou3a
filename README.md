@@ -2,6 +2,34 @@
 
 **[prelabhomework.github.io/Al-majmou3a](https://prelabhomework.github.io/Al-majmou3a/)**
 
+A collection of graded Pokemon slabs in a 3D display case, searchable by cert number, with prices in riyals. The original raw card tracker and scanner still lives at `cards.html`.
+
+## Slabs
+
+- **Cert number first.** Every slab opens on its cert number, with one tap to copy it and one to look it up at PSA, CGC, Beckett, SGC or TAG. Search takes a full or partial number, a name, a set, or a mix ("charizard 223").
+- **The case.** Each slab is a real object: drag to turn it, flip it to see the number on the back, turn sideways cards the right way up. Browsers without WebGL get a flat picture instead.
+- **Prices.** `data/prices.json` holds a price, what it is based on, and the date it was checked. Graded sales are used where they exist. Slabs from a grader nobody tracks are shown at the ungraded card price and say so. Slabs with no tracked sales say "No price yet".
+- **Links.** Every slab has its own address (`#cert`), so one can be sent to a buyer.
+
+| File | What it is |
+|---|---|
+| `index.html`, `slabs.css`, `slabs.js` | The slab page |
+| `stage.js`, `vendor/three.min.js` | The 3D case (three.js, trimmed, MIT) |
+| `data/slabs.json` | One line per slab. This is the file to edit to add or fix one |
+| `data/prices.json` | Current price and history, written by the daily job |
+| `slabs/` | Three pictures per slab: `-c` card, `-l` label, `-t` shelf |
+| `scripts/update-prices.mjs`, `.github/workflows/prices.yml` | The daily price job |
+
+### Turning on daily prices
+
+1. Get a free key at pokemonpricetracker.com.
+2. In this repo: Settings, Secrets and variables, Actions, New repository secret. Name it `PRICE_API_KEY`.
+3. Actions tab, Daily slab prices, Run workflow.
+
+Until the key is there the job does nothing and prices stay at the last checked value. It covers English and Japanese TCG cards. Chinese, Korean, Topps, Carddass, Zukan and Old Maid slabs keep their last checked price.
+
+## Raw cards (`cards.html`)
+
 A phone-first Pokemon collection tracker built for the Doha market. Photograph a pack, get every card logged with its market price in riyals, and keep a trade shelf you can paste straight into a group chat.
 
 No app store, no backend for the app itself. The collection lives in IndexedDB on the phone.
@@ -21,8 +49,8 @@ No app store, no backend for the app itself. The collection lives in IndexedDB o
 
 | File | What it is |
 |---|---|
-| `index.html` | Shell, theme variables, fonts |
-| `app.js` | Everything: storage, scanning, catalog lookup, all views |
+| `cards.html` | Shell, theme variables, fonts |
+| `app.js` | Everything for raw cards: storage, scanning, catalog lookup, all views |
 | `sw.js` | Service worker, makes it installable and usable offline |
 | `manifest.json` | PWA manifest |
 | `icon-192.png`, `icon-512.png` | Home screen icons |
