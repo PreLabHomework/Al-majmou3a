@@ -9,6 +9,7 @@ A collection of graded Pokemon slabs in a 3D display case, searchable by cert nu
 - **Cert number first.** Every slab opens on its cert number, with one tap to copy it and one to look it up at PSA, CGC, Z Rating, Beckett, SGC or TAG. Search takes a full or partial number, a name, a set, or a mix ("charizard 223").
 - **The case.** Each slab is a real object: drag to turn it, flip it to see the number on the back, turn sideways cards the right way up. Browsers without WebGL get a flat picture instead.
 - **Prices.** `data/prices.json` holds a price, what it is based on, and the date it was checked. Graded sales are used where they exist. Slabs from a grader nobody tracks are shown at the ungraded card price and say so. In `slabs.json` the grader code `CN` is Z Rating (zz-card.com), whose labels carry a Z, a compass or a large 10. Slabs with no tracked sales say "No price yet".
+- **Paid.** `paid` in `slabs.json` is what the slab cost on eBay in dollars with shipping, taken off any refund, and `paidOn` is the day it was bought. Lots are split evenly. `data/coming.json` lists slabs that are paid for but not photographed. When one arrives, add its pictures and move its line to `slabs.json`.
 - **Links.** Every slab has its own address (`#cert`), so one can be sent to a buyer.
 
 | File | What it is |
@@ -17,6 +18,7 @@ A collection of graded Pokemon slabs in a 3D display case, searchable by cert nu
 | `stage.js`, `vendor/three.min.js` | The 3D case (three.js, trimmed, MIT) |
 | `data/slabs.json` | One line per slab. This is the file to edit to add or fix one |
 | `data/prices.json` | Current price and history, written by the daily job |
+| `data/coming.json` | Bought, no photo yet |
 | `slabs/` | Three pictures per slab: `-c` card, `-l` label, `-t` shelf |
 | `scripts/update-prices.mjs`, `.github/workflows/prices.yml` | The daily price job |
 
