@@ -102,6 +102,13 @@ function line(h) {
   const end = pt[pt.length - 1];
   return `<svg class="line" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Price from ${day(h[0][0])} to ${day(h[h.length - 1][0])}, ${money(v[0])} to ${money(v[v.length - 1])}"><path vector-effect="non-scaling-stroke" d="M${pt.map(a => a.map(n => n.toFixed(1)).join(' ')).join('L')}"/><path vector-effect="non-scaling-stroke" stroke-width="8" d="M${end[0].toFixed(1)} ${end[1].toFixed(1)}h.01"/></svg>`;
 }
+/* The full title, written the way a buyer would type it into a search. */
+function fullTitle(s) {
+  const skip = s.variety && !/^label says/i.test(s.variety) ? s.variety : '';
+  const lang = s.lang === 'EN' ? '' : LANG[s.lang];
+  return [s.year, 'Pokemon', lang, s.set.replace(/^Japanese /, ''), s.name, s.number && `#${s.number}`, skip, s.grader === 'CN' ? '' : `${s.grader} ${s.grade}`].filter(Boolean).join(' ');
+}
+const market = s => price(s)?.url || `https://www.pricecharting.com/search-products?type=prices&q=${enc(`pokemon ${s.name.replace(/\(.*?\)/g, '').trim()} ${s.number ? s.number.split('/')[0] : s.set}`)}`;
 function soldSearch(s) {
   const g = s.grader === 'CN' ? 'Chinese' : `${s.grader} ${s.grade.replace('\u2605', '')}`;
   return `https://www.ebay.com/sch/i.html?_nkw=${enc(`pokemon ${s.name.replace(/\(.*?\)/g, '')} ${s.number ? s.number.split('/')[0].split(' ').pop() : s.set} ${g}`.replace(/\s+/g, ' '))}&LH_Sold=1&LH_Complete=1&_sop=13`;
@@ -119,10 +126,12 @@ ${s.cert ? `<div class="certline"><button class="cert" type="button" data-do="co
 <div class="acts">${s.cert && g.url ? `<a class="btn main" data-do="look" href="${g.url(s.cert)}" target="_blank" rel="noopener">${g.paste ? `Copy and open ${g.name}` : `Look it up at ${g.name}`}</a>` : ''}
 <button class="btn" type="button" data-do="share">Share</button></div>
 ${s.grader === 'CN' ? '<p class="certhint">This Chinese label does not name its grading company, so there is no lookup link for it yet.</p>' : ''}
-<div class="price">${p ? `<p class="now">${money(p.usd)}${c ? `<small class="${c.pct > 0 ? 'up' : 'down'}">${c.pct > 0 ? 'Up' : 'Down'} ${Math.abs(c.pct).toFixed(c.pct > -10 && c.pct < 10 ? 1 : 0)}% since ${day(c.since)}</small>` : ''}</p>
+<div class="price"><p class="title">${esc(fullTitle(s))}</p>
+<div class="acts tight"><a class="btn" href="${esc(market(s))}" target="_blank" rel="noopener">See market price</a><button class="btn" type="button" data-do="title">Copy title</button></div>
+${p ? `<p class="now">${money(p.usd)}${c ? `<small class="${c.pct > 0 ? 'up' : 'down'}">${c.pct > 0 ? 'Up' : 'Down'} ${Math.abs(c.pct).toFixed(c.pct > -10 && c.pct < 10 ? 1 : 0)}% since ${day(c.since)}</small>` : ''}</p>
 <p>${esc(p.basis)}. Checked ${day(p.at)}.</p>${p.kind === 'raw' && p.psa10 ? `<p>The same card in a PSA 10 sells for about ${money(p.psa10)}.</p>` : ''}${line(p.h || [])}`
-    : '<p class="now">No price yet</p><p>No tracked sales were found for this one. The eBay link below shows anything that has sold recently.</p>'}
-<div class="links">${p ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">Price history</a>` : ''}<a href="${soldSearch(s)}" target="_blank" rel="noopener">Recent sales on eBay</a></div></div>
+    : '<p class="now">No price yet</p><p>No tracked sales were found for this one. Try the market price link, or recent sales on eBay.</p>'}
+<div class="links"><a href="${soldSearch(s)}" target="_blank" rel="noopener">Recent sales on eBay</a></div></div>
 <dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
 ${cameFrom ? '<button class="back" type="button" data-do="back">Back to the shelf</button>' : ''}`;
 }
@@ -164,6 +173,7 @@ $('grid').onclick = e => { const b = e.target.closest('.item'); if (b) openFrom(
 $('placard').onclick = async e => {
   const b = e.target.closest('[data-do]'); if (!b) return; const s = now;
   if (b.dataset.do === 'copy') toast(await copy(s.cert) ? `Copied ${s.cert}` : 'Copy is blocked here. Press and hold the number instead.');
+  if (b.dataset.do === 'title') toast(await copy(fullTitle(s)) ? 'Title copied' : 'Copy is blocked here. Press and hold the title instead.');
   if (b.dataset.do === 'look') copy(s.cert).then(ok => ok && toast(GRADER[s.grader].paste ? 'Number copied. Paste it in the box.' : 'Number copied too, just in case.'));
   if (b.dataset.do === 'back') { window.scrollTo({ top: cameFrom, behavior: reduced ? 'auto' : 'smooth' }); }
   if (b.dataset.do === 'share') {
