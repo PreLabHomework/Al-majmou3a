@@ -6,9 +6,9 @@ A collection of graded Pokemon slabs in a 3D display case, searchable by cert nu
 
 ## Slabs
 
-- **Cert number first.** Every slab opens on its cert number, with one tap to copy it and one to look it up at PSA, CGC, Beckett, SGC or TAG. Search takes a full or partial number, a name, a set, or a mix ("charizard 223").
+- **Cert number first.** Every slab opens on its cert number, with one tap to copy it and one to look it up at PSA, CGC, Z Rating, Beckett, SGC or TAG. Search takes a full or partial number, a name, a set, or a mix ("charizard 223").
 - **The case.** Each slab is a real object: drag to turn it, flip it to see the number on the back, turn sideways cards the right way up. Browsers without WebGL get a flat picture instead.
-- **Prices.** `data/prices.json` holds a price, what it is based on, and the date it was checked. Graded sales are used where they exist. Slabs from a grader nobody tracks are shown at the ungraded card price and say so. Slabs with no tracked sales say "No price yet".
+- **Prices.** `data/prices.json` holds a price, what it is based on, and the date it was checked. Graded sales are used where they exist. Slabs from a grader nobody tracks are shown at the ungraded card price and say so. In `slabs.json` the grader code `CN` is Z Rating (zz-card.com), whose labels carry a Z, a compass or a large 10. Slabs with no tracked sales say "No price yet".
 - **Links.** Every slab has its own address (`#cert`), so one can be sent to a buyer.
 
 | File | What it is |

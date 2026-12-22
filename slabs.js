@@ -13,7 +13,7 @@ const GRADER = {
   SGC: { name: 'SGC', url: () => 'https://gosgc.com/cert-code-lookup', paste: 1 },
   TAG: { name: 'TAG', url: n => `https://my.taggrading.com/card/${n}` },
   AGS: { name: 'AGS', url: n => `https://www.google.com/search?q=${enc('AGS graded card ' + n)}` },
-  CN: { name: 'China' }
+  CN: { name: 'Z Rating', url: () => 'https://www.zz-card.com/query.html', paste: 1 }
 };
 const LANG = { EN: 'English', JP: 'Japanese', CN: 'Chinese', KR: 'Korean' };
 const NEED = {
@@ -21,7 +21,7 @@ const NEED = {
   back: 'On this older CGC label the number is printed on the back. A photo of the back will fix it.',
   vertical: 'The number is printed sideways in very small type. A close-up photo will fix it.'
 };
-const GROUPS = [['all', 'All'], ['PSA', 'PSA'], ['CGC', 'CGC'], ['CN', 'China'], ['BGS', 'Beckett'], ['other', 'Others']];
+const GROUPS = [['all', 'All'], ['PSA', 'PSA'], ['CGC', 'CGC'], ['CN', 'Z Rating'], ['BGS', 'Beckett'], ['other', 'Others']];
 
 const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch { /* private mode */ } } };
 let cur = store.get('slabcur') === 'USD' ? 'USD' : 'QAR';
@@ -106,18 +106,23 @@ function line(h) {
 function fullTitle(s) {
   const skip = s.variety && !/^label says/i.test(s.variety) ? s.variety : '';
   const lang = s.lang === 'EN' ? '' : LANG[s.lang];
-  return [s.year, 'Pokemon', lang, s.set.replace(/^Japanese /, ''), s.name, s.number && `#${s.number}`, skip, s.grader === 'CN' ? '' : `${s.grader} ${s.grade}`].filter(Boolean).join(' ');
+  return [s.year, 'Pokemon', lang, s.set.replace(/^Japanese /, ''), s.name, s.number && `#${s.number}`, skip, `${s.grader === 'CN' ? 'Z Rating' : s.grader} ${s.grade}`].filter(Boolean).join(' ');
 }
 const market = s => price(s)?.url || `https://www.pricecharting.com/search-products?type=prices&q=${enc(`pokemon ${s.name.replace(/\(.*?\)/g, '').trim()} ${s.number ? s.number.split('/')[0] : s.set}`)}`;
 function soldSearch(s) {
-  const g = s.grader === 'CN' ? 'Chinese' : `${s.grader} ${s.grade.replace('\u2605', '')}`;
-  return `https://www.ebay.com/sch/i.html?_nkw=${enc(`pokemon ${s.name.replace(/\(.*?\)/g, '')} ${s.number ? s.number.split('/')[0].split(' ').pop() : s.set} ${g}`.replace(/\s+/g, ' '))}&LH_Sold=1&LH_Complete=1&_sop=13`;
+  const name = s.name.replace(/\(.*?\)/g, ''), n = s.number && !s.number.includes(' ') ? s.number.split('/')[0] : '';
+  const q = s.grader === 'CN' ? `pokemon ${LANG[s.lang]} ${s.set} ${name}` : `pokemon ${name} ${n || s.set} ${s.grader} ${s.grade}`;
+  return `https://www.ebay.com/sch/i.html?_nkw=${enc(q.replace(/\s+/g, ' ').trim())}&LH_Sold=1&LH_Complete=1&_sop=13`;
 }
 function drawPlacard() {
   const s = now, p = price(s), g = GRADER[s.grader], c = change(p);
   const from = [s.set + (s.number ? ` #${s.number}` : ''), s.year].join(', ');
   const rows = [['Set', s.set], ['Card number', s.number], ['Year', s.year], ['Language', LANG[s.lang]], ['Version', s.variety],
     ['Subgrades', s.sub && `Centering ${s.sub[0]}, corners ${s.sub[1]}, edges ${s.sub[2]}, surface ${s.sub[3]}`]].filter(r => r[1]);
+  /* Everything except the Z Rating slabs was bought on eBay, so its sold
+     listings are the market to look at. Those rarely sell there. */
+  const ebay = ['Sold on eBay', soldSearch(s)], guide = ['Price guide', market(s)];
+  const [first, second] = s.grader === 'CN' ? [guide, ebay] : [ebay, guide];
   $('placard').innerHTML = `
 <h1>${esc(s.name)}</h1><p class="from">${esc(from)}</p>
 ${s.cert ? `<div class="certline"><button class="cert" type="button" data-do="copy" style="--n:${s.cert.length}" aria-label="Copy cert number ${s.cert}">${s.cert}<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.500" y="8.500" width="11" height="11" rx="1.500"/><path d="M15.500 5.500v-1h-11v11h1"/></svg></button><p class="certhint">Cert number. Tap to copy.</p></div>`
@@ -125,13 +130,12 @@ ${s.cert ? `<div class="certline"><button class="cert" type="button" data-do="co
 <p class="graded"><b>${g.name} ${s.grade}</b><span>${esc(s.word)}</span></p>
 <div class="acts">${s.cert && g.url ? `<a class="btn main" data-do="look" href="${g.url(s.cert)}" target="_blank" rel="noopener">${g.paste ? `Copy and open ${g.name}` : `Look it up at ${g.name}`}</a>` : ''}
 <button class="btn" type="button" data-do="share">Share</button></div>
-${s.grader === 'CN' ? '<p class="certhint">This Chinese label does not name its grading company, so there is no lookup link for it yet.</p>' : ''}
 <div class="price"><p class="title">${esc(fullTitle(s))}</p>
-<div class="acts tight"><a class="btn" href="${esc(market(s))}" target="_blank" rel="noopener">See market price</a><button class="btn" type="button" data-do="title">Copy title</button></div>
+<div class="acts tight"><a class="btn" href="${esc(first[1])}" target="_blank" rel="noopener">${first[0]}</a><button class="btn" type="button" data-do="title">Copy title</button></div>
 ${p ? `<p class="now">${money(p.usd)}${c ? `<small class="${c.pct > 0 ? 'up' : 'down'}">${c.pct > 0 ? 'Up' : 'Down'} ${Math.abs(c.pct).toFixed(c.pct > -10 && c.pct < 10 ? 1 : 0)}% since ${day(c.since)}</small>` : ''}</p>
 <p>${esc(p.basis)}. Checked ${day(p.at)}.</p>${p.kind === 'raw' && p.psa10 ? `<p>The same card in a PSA 10 sells for about ${money(p.psa10)}.</p>` : ''}${line(p.h || [])}`
-    : '<p class="now">No price yet</p><p>No tracked sales were found for this one. Try the market price link, or recent sales on eBay.</p>'}
-<div class="links"><a href="${soldSearch(s)}" target="_blank" rel="noopener">Recent sales on eBay</a></div></div>
+    : '<p class="now">No price yet</p><p>No tracked sales were found for this one. Sold on eBay shows anything that has gone recently.</p>'}
+<div class="links"><a href="${esc(second[1])}" target="_blank" rel="noopener">${second[0]}</a></div></div>
 <dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
 ${cameFrom ? '<button class="back" type="button" data-do="back">Back to the shelf</button>' : ''}`;
 }
