@@ -99,9 +99,9 @@ function drawTotals() {
 /* Paid for, but still on the way or not photographed. */
 function drawComing(on) {
   const priced = on.filter(s => s.usd).length;
-  const miss = on.filter(s => s.status === 'missing').length;
-  $('comingNote').textContent = `${on.length - miss} pending, still on the way. ${miss} missing: eBay says delivered, but not here yet. ${money(on.reduce((t, s) => t + s.paid, 0))} paid with shipping. ${priced ? `${priced} of them can be priced so far.` : 'No tracked sales for these yet.'}`;
-  $('comingRows').innerHTML = on.map(s => `<tr><th scope="row"><b>${esc(s.name)}</b><em class="${s.status}">${s.status === 'missing' ? 'Missing' : 'Pending'}</em><span>${esc([s.set + (s.number ? ` #${s.number.split('/')[0]}` : ''), s.year].filter(Boolean).join(', '))}</span><span>${GRADER[s.grader].name} ${s.grade}${s.cert ? `, ${hit(s.cert)}` : ''}</span></th><td>${money(s.paid)}<span>${day(s.paidOn)}</span></td><td>${s.usd ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${money(s.usd)}</a>${s.kind === 'sold' ? '' : `<span>${s.kind === 'raw' ? 'Ungraded card' : esc(s.basis)}</span>`}` : '<span>No price yet</span>'}</td></tr>`).join('');
+  const miss = on.filter(s => s.status === 'aramex').length;
+  $('comingNote').textContent = `${on.length - miss} pending, still on the way. ${miss} at Aramex, waiting to be forwarded. ${money(on.reduce((t, s) => t + s.paid, 0))} paid with shipping. ${priced ? `${priced} of them can be priced so far.` : 'No tracked sales for these yet.'}`;
+  $('comingRows').innerHTML = on.map(s => `<tr><th scope="row"><b>${esc(s.name)}</b><em class="${s.status}">${s.status === 'aramex' ? 'At Aramex' : 'Pending'}</em><span>${esc([s.set + (s.number ? ` #${s.number.split('/')[0]}` : ''), s.year].filter(Boolean).join(', '))}</span><span>${GRADER[s.grader].name} ${s.grade}${s.cert ? `, ${hit(s.cert)}` : ''}</span></th><td>${money(s.paid)}<span>${day(s.paidOn)}</span></td><td>${s.usd ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${money(s.usd)}</a>${s.kind === 'sold' ? '' : `<span>${s.kind === 'raw' ? 'Ungraded card' : esc(s.basis)}</span>`}` : '<span>No price yet</span>'}</td></tr>`).join('');
 }
 function drawChips() {
   $('chips').innerHTML = GROUPS.map(([k, n]) => {

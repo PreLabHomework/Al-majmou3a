@@ -115,7 +115,7 @@ dt { color: var(--clay); } dd { margin: 0; }
 .coming table { width: 100%; max-width: 62rem; border-collapse: collapse; font-size: .92rem; font-variant-numeric: tabular-nums; }
 .coming th, .coming td { padding: .75rem 0; vertical-align: top; text-align: left; font-weight: 400; border-bottom: 1px solid var(--sand); } .coming td, .coming thead th + th { padding-left: .9rem; text-align: right; }
 .coming thead th { color: var(--clay); font-size: .85rem; padding-top: 0; white-space: nowrap; } .coming b { font-weight: 500; } .coming tbody span { display: block; color: var(--clay); font-size: .82rem; }
-.coming em { font-style: normal; font-size: .74rem; font-weight: 500; margin-left: .45rem; padding: .1rem .4rem; border-radius: 3px; background: var(--sand); color: var(--ink); white-space: nowrap; } .coming em.missing { background: none; box-shadow: inset 0 0 0 1px var(--maroon); color: var(--maroon); }
+.coming em { font-style: normal; font-size: .74rem; font-weight: 500; margin-left: .45rem; padding: .1rem .4rem; border-radius: 3px; background: var(--sand); color: var(--ink); white-space: nowrap; } .coming em.aramex { background: none; box-shadow: inset 0 0 0 1px var(--maroon); color: var(--maroon); }
 .coming td { width: 27%; } .coming td a { display: inline-block; }
 
 footer { padding: 1.6rem var(--edge) calc(2.4rem + env(safe-area-inset-bottom)); border-top: 1px solid var(--sand); color: var(--clay); font-size: .9rem; } footer p { margin: 0 0 .7rem; max-width: 68ch; }
