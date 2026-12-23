@@ -40,30 +40,37 @@ function lattice(size, cells, draw) {
   draw(c, s, size, cells); return el;
 }
 
+/* Blur a finished layer once. Blurring shape by shape froze the page for seconds. */
+function soften(c, size, blur, draw) {
+  const el = document.createElement('canvas'); el.width = el.height = size;
+  draw(el.getContext('2d')); c.filter = `blur(${blur}px)`; c.drawImage(el, 0, 0); c.filter = 'none';
+}
+
 function screenMask() {
   /* Light passes where the canvas is bright. The floor value is the sky light
      that would fill the room anyway, so nothing ever falls to black. */
   return lattice(2048, 15, (c, s, size, n) => {
     c.fillStyle = '#8f887d'; c.fillRect(0, 0, size, size);
-    c.filter = 'blur(3px)'; c.fillStyle = '#fff';
-    for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) {
-      star(c, i * s, j * s, s * 0.45, 0.74); c.fill();
-      const x = (i + 0.5) * s, y = (j + 0.5) * s, k = s * 0.2;
-      c.beginPath(); c.moveTo(x, y - k); c.lineTo(x + k, y); c.lineTo(x, y + k); c.lineTo(x - k, y); c.closePath(); c.fill();
-    }
+    soften(c, size, 3, c => {
+      c.fillStyle = '#fff';
+      for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) {
+        star(c, i * s, j * s, s * 0.45, 0.74); c.fill();
+        const x = (i + 0.5) * s, y = (j + 0.5) * s, k = s * 0.2;
+        c.beginPath(); c.moveTo(x, y - k); c.lineTo(x + k, y); c.lineTo(x, y + k); c.lineTo(x - k, y); c.closePath(); c.fill();
+      }
+    });
   });
 }
 function carving() {
   return lattice(1024, 6, (c, s, size, n) => {
     c.fillStyle = '#fff'; c.fillRect(0, 0, size, size);
-    c.lineJoin = 'round'; c.strokeStyle = '#000';
-    for (const [w, a, b] of [[s * 0.09, 0.5, 5], [s * 0.045, 0.9, 2]]) {
-      c.lineWidth = w; c.globalAlpha = a; c.filter = `blur(${b}px)`;
+    for (const [w, a, b] of [[s * 0.09, 0.5, 5], [s * 0.045, 0.9, 2]]) soften(c, size, b, c => {
+      c.lineJoin = 'round'; c.strokeStyle = '#000'; c.lineWidth = w; c.globalAlpha = a;
       for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) {
         star(c, i * s, j * s, s * 0.5, 0.7654); c.stroke();
         star(c, i * s, j * s, s * 0.24, 0.7654); c.stroke();
       }
-    }
+    });
   });
 }
 
