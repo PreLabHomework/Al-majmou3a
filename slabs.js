@@ -99,8 +99,9 @@ function drawTotals() {
 /* Paid for, but still on the way or not photographed. */
 function drawComing(on) {
   const priced = on.filter(s => s.usd).length;
-  $('comingNote').textContent = `${on.length} ${on.length === 1 ? 'slab' : 'slabs'} on the way or waiting for a photo. ${money(on.reduce((t, s) => t + s.paid, 0))} paid with shipping. ${priced ? `${priced} of them can be priced so far.` : 'No tracked sales for these yet.'}`;
-  $('comingRows').innerHTML = on.map(s => `<tr><th scope="row"><b>${esc(s.name)}</b><span>${esc([s.set + (s.number ? ` #${s.number.split('/')[0]}` : ''), s.year].filter(Boolean).join(', '))}</span><span>${GRADER[s.grader].name} ${s.grade}${s.cert ? `, ${hit(s.cert)}` : ''}</span></th><td>${money(s.paid)}<span>${day(s.paidOn)}</span></td><td>${s.usd ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${money(s.usd)}</a>${s.kind === 'sold' ? '' : `<span>${s.kind === 'raw' ? 'Ungraded card' : esc(s.basis)}</span>`}` : '<span>No price yet</span>'}</td></tr>`).join('');
+  const miss = on.filter(s => s.status === 'missing').length;
+  $('comingNote').textContent = `${on.length - miss} pending, still on the way. ${miss} missing: eBay says delivered, but not here yet. ${money(on.reduce((t, s) => t + s.paid, 0))} paid with shipping. ${priced ? `${priced} of them can be priced so far.` : 'No tracked sales for these yet.'}`;
+  $('comingRows').innerHTML = on.map(s => `<tr><th scope="row"><b>${esc(s.name)}</b><em class="${s.status}">${s.status === 'missing' ? 'Missing' : 'Pending'}</em><span>${esc([s.set + (s.number ? ` #${s.number.split('/')[0]}` : ''), s.year].filter(Boolean).join(', '))}</span><span>${GRADER[s.grader].name} ${s.grade}${s.cert ? `, ${hit(s.cert)}` : ''}</span></th><td>${money(s.paid)}<span>${day(s.paidOn)}</span></td><td>${s.usd ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${money(s.usd)}</a>${s.kind === 'sold' ? '' : `<span>${s.kind === 'raw' ? 'Ungraded card' : esc(s.basis)}</span>`}` : '<span>No price yet</span>'}</td></tr>`).join('');
 }
 function drawChips() {
   $('chips').innerHTML = GROUPS.map(([k, n]) => {
@@ -150,7 +151,7 @@ ${s.cert ? `<div class="certline"><button class="cert" type="button" data-do="co
 <button class="btn" type="button" data-do="share">Share</button></div>
 <div class="price"><p class="title">${esc(fullTitle(s))}</p>
 ${sums(s, p, c)}
-<div class="acts"><a class="btn" href="${esc(market(s))}" target="_blank" rel="noopener">Price guide</a><button class="btn" type="button" data-do="title">Copy title</button></div></div>
+<div class="acts"><a class="btn" href="${esc(market(s))}" target="_blank" rel="noopener">See prices</a><button class="btn" type="button" data-do="title">Copy title</button></div></div>
 <dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
 ${cameFrom ? '<button class="back" type="button" data-do="back">Back to the shelf</button>' : ''}`;
 }
@@ -181,8 +182,10 @@ function step(d) { const i = list.indexOf(now); if (list.length) pick(list[(i + 
 $('prev').onclick = () => step(-1); $('next').onclick = () => step(1);
 $('flip').onclick = () => stage ? stage.flip() : toast('Flipping needs 3D, which this browser has turned off.');
 $('turn').onclick = e => { const b = e.currentTarget, on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); b.lastChild.textContent = on ? 'Stand' : 'Turn'; stage?.turn(on); if (!stage) $('flat').style.rotate = on ? '90deg' : ''; };
-$('view').addEventListener('keydown', e => { if (e.key === 'ArrowRight') step(1); else if (e.key === 'ArrowLeft') step(-1); else if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); stage?.flip(); } });
-$('worth').onclick = () => { cur = cur === 'QAR' ? 'USD' : 'QAR'; store.set('slabcur', cur); drawTotals(); drawPlacard(); drawShelf(); };
+$('stage').addEventListener('keydown', e => { if (e.target.id !== 'view') return; if (e.key === 'ArrowRight') step(1); else if (e.key === 'ArrowLeft') step(-1); else if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); stage?.flip(); } });
+const drawMoney = () => document.querySelectorAll('#cur button').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === cur));
+$('cur').onclick = e => { const b = e.target.closest('button'); if (!b || b.dataset.c === cur) return; cur = b.dataset.c; store.set('slabcur', cur); drawMoney(); drawTotals(); drawPlacard(); drawShelf(); };
+drawMoney();
 $('chips').onclick = e => { const b = e.target.closest('button'); if (!b) return; group = b.dataset.g; drawChips(); drawShelf(); };
 const swap = e => { const b = e.target.closest('[data-t]'); if (!b) return; tab = b.dataset.t; if (!matching(own()).length) group = 'all'; drawChips(); drawShelf(); };
 $('tabs').onclick = swap; $('none').onclick = swap;
@@ -203,7 +206,19 @@ $('placard').onclick = async e => {
   }
 };
 addEventListener('hashchange', () => { const s = slabs.find(x => x.id === location.hash.slice(1)); if (s) pick(s, { push: false }); });
-addEventListener('stagelost', () => { stage = null; $('stage').classList.remove('live'); showFlat(); });
+/* The browser can take the graphics chip away at any time. Show the still picture
+   at once, then quietly build the 3D view again on a fresh canvas. */
+let losses = 0;
+addEventListener('stagelost', () => {
+  stage = null; $('stage').classList.remove('live'); const old = $('view'), c = old.cloneNode(); old.replaceWith(c); showFlat();
+  if (++losses < 4) setTimeout(async () => { await build(); const s = now; now = null; pick(s, { push: false }); }, 1500);
+});
+async function build() {
+  try {
+    const [{ createStage }] = await Promise.all([import('./stage.js'), document.fonts.load('600 40px Alexandria'), document.fonts.load('40px Rakkas', '\u0627')]);
+    stage = createStage($('view'), { reduced }); $('flip').hidden = false;
+  } catch { stage = null; $('flip').hidden = true; }
+}
 
 async function json(u) { const r = await fetch(u, { cache: 'no-cache' }); if (!r.ok) throw new Error(r.status); return r.json(); }
 async function start() {
@@ -212,15 +227,12 @@ async function start() {
   coming = await json('data/coming.json').catch(() => []);
   let stamp = prices.updated; prices = prices.slabs;
   for (const s of [...slabs, ...coming]) { s.graderName = GRADER[s.grader].name; s.hay = plain([s.name, s.set, s.number, s.variety, s.year, s.graderName, LANG[s.lang], s.word].filter(Boolean).join(' ')); }
-  const paint = () => { drawTotals(); $('priced').textContent = `Prices last updated ${day(stamp)}. They are price guide estimates built from past sales, before shipping, converted at 3.64 riyals to the dollar.`; };
+  const paint = () => { drawTotals(); $('priced').textContent = `Prices last updated ${day(stamp)}. They are estimates from past sales, averaged where more than one source has the card, before shipping, at 3.64 riyals to the dollar.`; };
   paint(); drawChips(); drawShelf();
   const linked = slabs.find(s => s.id === location.hash.slice(1));
   const best = list.filter(s => s.need !== 'blur').slice(0, 14), first = linked || best[Math.floor(Date.now() / 864e5) % best.length];
   now = first; showFlat(); now = null;
-  try {
-    const [{ createStage }] = await Promise.all([import('./stage.js'), document.fonts.load('600 40px Alexandria'), document.fonts.load('40px Rakkas', '\u0627')]);
-    stage = createStage($('view'), { reduced });
-  } catch { stage = null; $('flip').hidden = true; }
+  await build();
   pick(first, { push: false });
   /* The daily job commits prices without rebuilding the site, so ask the repo too. */
   json(RAW).then(d => { if (d.updated > stamp) { stamp = d.updated; prices = d.slabs; paint(); drawShelf(); drawPlacard(); } }).catch(() => {});

@@ -103,10 +103,13 @@ function backPlate(slab, renderer) {
 }
 
 export function createStage(canvas, { reduced = false } = {}) {
-  const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  /* Never ask for the fast graphics chip: on laptops with two, switching to it
+     blanks the whole screen for a second or two. The canvas is see-through, so
+     if a frame is ever missing the plaster colour behind it shows, not black. */
+  const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
   renderer.toneMapping = NeutralToneMapping; renderer.toneMappingExposure = 1.02;
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.type = PCFShadowMap;
   const scene = new Scene(); scene.background = new Color('#f1ece3');
   const camera = new PerspectiveCamera(24, 1, 0.1, 60);
 
@@ -143,9 +146,9 @@ export function createStage(canvas, { reduced = false } = {}) {
   scene.add(new HemisphereLight('#ffffff', '#f3ebdd', 2.2));
   const sun = new SpotLight('#fffcf5', 3.2, 0, 0.42, 0.3, 0);
   const mask = new CanvasTexture(screenMask()); mask.colorSpace = SRGBColorSpace; sun.map = mask;
-  sun.castShadow = true; { const q = Math.min(screen.width, screen.height) < 700 ? 1024 : 2048; sun.shadow.mapSize.set(q, q); }; sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.02; sun.shadow.radius = 4;
+  sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.02; sun.shadow.radius = 4;
   sun.shadow.camera.near = 2; sun.shadow.camera.far = 16;
-  sun.target.position.set(0, 0.15, -1); scene.add(sun, sun.target);
+  sun.target.position.set(0, 0.15, -1); sun.position.set(-2.5, 3.4, 6.6); scene.add(sun, sun.target);
 
   /* Slab */
   const rig = new Group(), body = new Group(); rig.add(body); scene.add(rig);
@@ -205,22 +208,29 @@ export function createStage(canvas, { reduced = false } = {}) {
 
   /* Motion */
   const m = { yaw: -0.35, pitch: 0, roll: 0, vy: 0, lift: 0, home: 0, rollTo: 0, drag: false, spin: null, dist: 9, distTo: 9 };
-  let current = null, ticket = 0, w = 1, h = 1, visible = true, raf = 0, last = 0, clock = 0;
+  let current = null, ticket = 0, w = 1, h = 1, visible = true, raf = 0, last = 0, clock = 0, idle = 0, dead = false, pose = '';
 
   function frameFor(roll) {
     const need = roll ? CASE_H : CASE_W, a = w / h, t = Math.tan(camera.fov * Math.PI / 360);
     return Math.max((a > 1 ? 3.7 : 3.02) / 2 / t, (need + (a < 0.8 ? 0.34 : 0.9)) / 2 / t / a) + 0.1;
   }
   function resize() {
-    const r = canvas.getBoundingClientRect(); if (!r.width) return;
+    const r = canvas.getBoundingClientRect(); if (!r.width || dead || (Math.abs(r.width - w) < 1 && Math.abs(r.height - h) < 1)) return;
     w = r.width; h = r.height; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
-    m.distTo = frameFor(m.rollTo); if (!current) m.dist = m.distTo; wake();
+    m.distTo = frameFor(m.rollTo); if (!current) m.dist = m.distTo;
+    renderer.shadowMap.needsUpdate = true; renderer.render(scene, camera); /* resizing wipes the canvas, so refill it at once */
+    wake();
   }
   new ResizeObserver(resize).observe(canvas);
 
   const ease = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
   function step(now) {
-    raf = 0; const dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now; clock += dt;
+    raf = 0; if (dead) return;
+    const busy = m.drag || m.spin || Math.abs(m.vy) > 0.05 || Math.abs(m.roll - m.rollTo) > 0.003 || Math.abs(m.dist - m.distTo) > 0.003;
+    if (!busy && now - last < 30) { raf = requestAnimationFrame(step); return; } /* the gentle sway needs only 30 frames a second */
+    const gap = (now - last) / 1000 || 0.016, dt = Math.min(0.05, gap); last = now; idle = busy ? 0 : idle + Math.min(1, gap);
+    const calm = Math.max(0, Math.min(1, (14 - idle) / 4)); /* the sway settles after a while, then drawing stops */
+    clock += dt;
     if (m.spin) {
       const k = m.spin; k.t = Math.min(1, k.t + dt / 0.62);
       const e = ease(k.t); m.yaw = k.from + (k.off + k.home - k.from) * e - (e >= 0.5 ? k.off : 0);
@@ -230,7 +240,7 @@ export function createStage(canvas, { reduced = false } = {}) {
     } else if (!m.drag) {
       m.yaw += m.vy * dt; m.vy *= Math.exp(-3.2 * dt);
       if (Math.abs(m.vy) < 2.2) m.home = Math.round((m.yaw + m.vy * 0.2) / Math.PI) * Math.PI;
-      const sway = reduced ? 0 : Math.sin(clock * 0.55) * 0.13;
+      const sway = reduced ? 0 : Math.sin(clock * 0.55) * 0.13 * calm;
       m.yaw += (m.home + sway - m.yaw) * (1 - Math.exp(-(Math.abs(m.vy) < 2.2 ? 3.4 : 0) * dt));
       m.pitch += (0 - m.pitch) * (1 - Math.exp(-4 * dt)); m.lift += (0 - m.lift) * (1 - Math.exp(-6 * dt));
     }
@@ -238,12 +248,13 @@ export function createStage(canvas, { reduced = false } = {}) {
     const lie = Math.abs(Math.sin(m.roll)); /* resting height when lying on its side */
     rig.position.y = m.lift + lie * (CASE_W - CASE_H) / 2; rig.rotation.set(m.pitch, m.yaw, 0); body.rotation.z = m.roll;
     glare.offset.x = -Math.sin(m.yaw) * 0.55 + m.pitch * 0.15;
-    const sunT = reduced ? 0 : clock * 0.045; sun.position.set(-2.5 + Math.sin(sunT) * 0.6, 3.1 + Math.cos(sunT * 0.8) * 0.3, 6.6);
+    const p = `${m.yaw.toFixed(3)} ${m.pitch.toFixed(3)} ${m.roll.toFixed(3)} ${m.lift.toFixed(3)}`;
+    if (p !== pose) { pose = p; renderer.shadowMap.needsUpdate = true; }
     camera.position.set(0, 0.16, m.dist); camera.lookAt(0, -0.04 - lie * 0.2, 0);
     renderer.render(scene, camera);
-    if (visible && !(reduced && !m.drag && !m.spin && Math.abs(m.vy) < 0.01 && Math.abs(m.yaw - m.home) < 0.002 && Math.abs(m.roll - m.rollTo) < 0.002 && Math.abs(m.dist - m.distTo) < 0.002)) raf = requestAnimationFrame(step);
+    if (visible && !((reduced || calm === 0) && !m.drag && !m.spin && Math.abs(m.vy) < 0.01 && Math.abs(m.yaw - m.home) < 0.002 && Math.abs(m.roll - m.rollTo) < 0.002 && Math.abs(m.dist - m.distTo) < 0.002)) raf = requestAnimationFrame(step);
   }
-  function wake() { if (!raf && visible) { last = performance.now(); raf = requestAnimationFrame(step); } }
+  function wake() { idle = 0; if (!raf && visible && !dead) { last = performance.now(); raf = requestAnimationFrame(step); } }
   new IntersectionObserver(([e]) => { visible = e.isIntersecting && !document.hidden; if (visible) wake(); }).observe(canvas);
   document.addEventListener('visibilitychange', () => { visible = !document.hidden; if (visible) wake(); });
 
@@ -256,7 +267,7 @@ export function createStage(canvas, { reduced = false } = {}) {
   });
   const drop = () => { m.drag = false; if (reduced) m.vy = 0; m.vy = Math.max(-14, Math.min(14, m.vy)); wake(); };
   canvas.addEventListener('pointerup', drop); canvas.addEventListener('pointercancel', drop);
-  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); canvas.dispatchEvent(new CustomEvent('stagelost', { bubbles: true })); });
+  canvas.addEventListener('webglcontextlost', () => { if (dead) return; dead = true; cancelAnimationFrame(raf); canvas.dispatchEvent(new CustomEvent('stagelost', { bubbles: true })); });
 
   return {
     async show(s, dir = 1) {
