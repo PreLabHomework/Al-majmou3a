@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="description" content="Sealed Pokemon boxes and single cards, with what they are going for.">
+<title>Sealed, Al Majmoua</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preload" href="fonts/alexandria-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="slabs.css">
+</head>
+<body class="stock">
+<a class="skip" href="#grid">Skip to the shelf</a>
+
+<header class="top">
+  <a class="mark" href="./" aria-label="Al Majmoua, home"><span lang="ar" dir="rtl">&#1575;&#1604;&#1605;&#1580;&#1605;&#1608;&#1593;&#1577;</span></a>
+  <nav class="pages" aria-label="Collection"><a href="./">Slabs</a><a href="sealed.html" data-v="sealed">Sealed</a><a href="sealed.html#singles" data-v="singles">Singles</a></nav>
+  <div class="topright">
+    <p class="worth"><span>Estimated value</span> <strong id="worthSum">&nbsp;</strong></p>
+    <div class="cur" id="cur" role="group" aria-label="Currency"><button type="button" data-c="QAR">QAR</button><button type="button" data-c="USD">USD</button></div>
+  </div>
+</header>
+
+<main class="shelf">
+  <div class="shelfhead">
+    <h1 id="title">Sealed</h1>
+    <p id="tally"></p>
+  </div>
+  <div class="tools" role="search">
+    <label class="find"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></svg><input id="q" type="search" placeholder="Set or name" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-label="Search by set or name"></label>
+    <label class="sort"><span>Sort</span><select id="sort"><option value="value">Value</option><option value="name">Name</option><option value="new">Newest</option><option value="old">Oldest</option></select></label>
+    <div class="chips" id="chips" role="group" aria-label="Type"></div>
+  </div>
+  <ul class="row" id="grid"></ul>
+  <p class="none" id="none" hidden></p>
+</main>
+
+<footer>
+  <p id="priced"></p>
+  <p><a href="cards.html">Raw cards and scanner</a></p>
+</footer>
+
+<noscript><p style="padding:2rem">This page needs JavaScript to show the shelf.</p></noscript>
+<script type="module" src="sealed.js"></script>
+</body>
+</html>

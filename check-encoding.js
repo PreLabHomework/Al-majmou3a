@@ -14,7 +14,7 @@
 const fs = require('fs');
 
 const ASCII_ONLY = ['app.js', 'sw.js', 'index.html', 'cards.html', 'slabs.js', 'slabs.css', 'stage.js',
-  'data/slabs.json', 'data/prices.json', 'data/coming.json', 'scripts/update-prices.mjs'];
+  'data/slabs.json', 'data/prices.json', 'data/coming.json', 'data/sealed.json', 'data/singles.json', 'sealed.html', 'sealed.js', 'boxes.js', 'scripts/update-prices.mjs'];
 const NO_BOM = [...ASCII_ONLY, 'manifest.json'];
 
 let failed = false;

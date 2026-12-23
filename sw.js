@@ -1,10 +1,10 @@
 /* Offline shell. Collection data lives in IndexedDB and never touches the cache.
    Pages, code and data go to the network first so an update shows on the next
    open; slab photos, fonts and the 3D library never change, so cache wins. */
-const CACHE = 'majmoua-v22';
+const CACHE = 'majmoua-v23';
 const SHELL = [
-  './', './index.html', './slabs.css', './slabs.js', './stage.js', './vendor/three.min.js',
-  './data/slabs.json', './data/prices.json', './data/coming.json',
+  './', './index.html', './slabs.css', './slabs.js', './stage.js', './sealed.html', './sealed.js', './boxes.js', './vendor/three.min.js',
+  './data/slabs.json', './data/prices.json', './data/coming.json', './data/sealed.json', './data/singles.json',
   './fonts/alexandria-latin.woff2', './fonts/alexandria-arabic.woff2', './fonts/rakkas-arabic.woff2',
   './cards.html', './app.js', './manifest.json', './icon-192.png', './icon-512.png',
   'https://cdn.tailwindcss.com'
