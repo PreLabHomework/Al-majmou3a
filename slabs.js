@@ -93,15 +93,15 @@ function drawTotals() {
   const every = [...slabs, ...coming], priced = every.filter(price), add = (a, f) => money(a.reduce((t, s) => t + f(s), 0));
   const paid = every.filter(s => s.paid), same = paid.filter(s => price(s)?.kind === 'sold');
   $('worthSum').textContent = add(priced, s => price(s).usd);
-  $('tally').textContent = `${every.length} slabs, ${coming.length} of them bought on eBay and not photographed yet. ${every.length - priced.length} have no price, so they are not in the estimated value.`
-    + (paid.length ? ` The ${paid.length} found in the eBay orders cost ${add(paid, s => s.paid)} with shipping. Of those, ${same.length} have sales in the same grade: they cost ${add(same, s => s.paid)} and now go for ${add(same, s => price(s).usd)}.` : '');
+  $('tally').textContent = `${every.length} slabs, ${coming.length} of them not photographed yet. ${every.length - priced.length} have no price, so they are not in the estimated value.`
+    + (paid.length ? ` The ${paid.length} with a known price paid cost ${add(paid, s => s.paid)}, with shipping where the order shows it. Of those, ${same.length} have sales in the same grade: they cost ${add(same, s => s.paid)} and now go for ${add(same, s => price(s).usd)}.` : '');
 }
 /* Paid for, but still on the way or not photographed. */
 function drawComing(on) {
   const priced = on.filter(s => s.usd).length;
-  const miss = on.filter(s => s.status === 'aramex').length;
-  $('comingNote').textContent = `${on.length - miss} pending, still on the way. ${miss} at Aramex, waiting to be forwarded. ${money(on.reduce((t, s) => t + s.paid, 0))} paid with shipping. ${priced ? `${priced} of them can be priced so far.` : 'No tracked sales for these yet.'}`;
-  $('comingRows').innerHTML = on.map(s => `<tr><th scope="row"><b>${esc(s.name)}</b><em class="${s.status}">${s.status === 'aramex' ? 'At Aramex' : 'Pending'}</em><span>${esc([s.set + (s.number ? ` #${s.number.split('/')[0]}` : ''), s.year].filter(Boolean).join(', '))}</span><span>${GRADER[s.grader].name} ${s.grade}${s.cert ? `, ${hit(s.cert)}` : ''}</span></th><td>${money(s.paid)}<span>${day(s.paidOn)}</span></td><td>${s.usd ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${money(s.usd)}</a>${s.kind === 'sold' ? '' : `<span>${s.kind === 'raw' ? 'Ungraded card' : esc(s.basis)}</span>`}` : '<span>No price yet</span>'}</td></tr>`).join('');
+  const miss = on.filter(s => s.status === 'aramex').length, shot = on.filter(s => s.status === 'photo').length;
+  $('comingNote').textContent = `${on.length - miss - shot} pending, still on the way. ${miss} at Aramex, waiting to be forwarded. ${shot ? `${shot} bought from a shop, needs a photo. ` : ''}${money(on.reduce((t, s) => t + s.paid, 0))} paid with shipping. ${priced ? `${priced} of them can be priced so far.` : 'No tracked sales for these yet.'}`;
+  $('comingRows').innerHTML = on.map(s => `<tr><th scope="row"><b>${esc(s.name)}</b><em class="${s.status}">${{ aramex: 'At Aramex', photo: 'Needs a photo' }[s.status] || 'Pending'}</em><span>${esc([s.set + (s.number ? ` #${s.number.split('/')[0]}` : ''), s.year].filter(Boolean).join(', '))}</span><span>${GRADER[s.grader].name} ${s.grade}${s.cert ? `, ${hit(s.cert)}` : ''}</span></th><td>${money(s.paid)}<span>${s.shop ? 'From a shop' : day(s.paidOn)}</span></td><td>${s.usd ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${money(s.usd)}</a>${s.kind === 'sold' ? '' : `<span>${s.kind === 'raw' ? 'Ungraded card' : esc(s.basis)}</span>`}` : '<span>No price yet</span>'}</td></tr>`).join('');
 }
 function drawChips() {
   $('chips').innerHTML = GROUPS.map(([k, n]) => {
@@ -135,7 +135,7 @@ function sums(s, p, c) {
 ${Math.abs(gap) >= 1 ? `<p class="${gap > 0 ? 'up' : 'down'}">${money(Math.abs(gap))} ${gap > 0 ? 'more' : 'less'} than he paid.</p>` : ''}
 <p>${p ? `${esc(p.basis)}. Checked ${day(p.at)}.` : 'No sales are tracked for this one.'}</p>
 ${p?.kind === 'raw' && p.psa10 ? `<p>The same card in a PSA 10 sells for about ${money(p.psa10)}.</p>` : ''}
-${s.paid ? `<p>Bought on eBay, ${day(s.paidOn)}, shipping included.${s.paidNote ? ` ${esc(s.paidNote)}.` : ''}</p>` : ''}${p ? line(p.h || []) : ''}`;
+${s.paid ? `<p>${s.shop ? `Bought from a shop${s.got ? `, arrived ${day(s.got)}` : ''}. ${s.shop === 'all' ? 'Shipping included' : 'Shop price, without shipping'}.` : `Bought on eBay, ${day(s.paidOn)}, shipping included.`}${s.paidNote ? ` ${esc(s.paidNote)}.` : ''}</p>` : ''}${p ? line(p.h || []) : ''}`;
 }
 function drawPlacard() {
   const s = now, p = price(s), g = GRADER[s.grader], c = change(p);

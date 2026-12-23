@@ -1,5 +1,4 @@
 {"updated": "2026-12-23", "source": "PriceCharting", "slabs": {
-"cgc-cubone-x": {"usd": 83.0, "kind": "sold", "basis": "One CGC 8 sale, May 2026", "psa10": 1061, "url": "https://www.pricecharting.com/game/pokemon-japanese-vending/cubone-series-iii-104", "at": "2026-12-23", "h": [["2026-12-23", 83.0]]},
 "6152103079": {"usd": 114.69, "kind": "near", "basis": "Between grade 8 and grade 9 sales. The guide assumes PSA or Beckett, so CGC can sell for much less", "psa10": 541.65, "url": "https://www.pricecharting.com/game/pokemon-japanese-1997-carddass/wigglytuff-40", "at": "2026-12-07", "h": [["2026-12-07", 114.69]]},
 "6228037241": {"usd": 13, "kind": "near", "basis": "Grade 6 sales. The guide assumes PSA or Beckett, so CGC can sell for much less", "psa10": 375.93, "url": "https://www.pricecharting.com/game/pokemon-japanese-1997-carddass/jigglypuff-39", "at": "2026-11-21", "h": [["2026-11-21", 13]]},
 "154418489": {"usd": 61.38, "kind": "sold", "basis": "Grade 8 sales", "psa10": 1042.56, "url": "https://www.pricecharting.com/game/pokemon-japanese-topsun/ninetales-blue-back-38", "at": "2026-10-03", "h": [["2026-10-03", 61.38]]},
@@ -196,5 +195,6 @@
 "0021994178": {"usd": 450, "kind": "near", "basis": "Between grade 7 and grade 8 sales", "url": "https://www.pricecharting.com/game/pokemon-legendary-collection/vulpix-reverse-holo-98", "at": "2026-12-19", "h": [["2026-12-19", 450]]},
 "181251565": {"usd": 48.5, "kind": "sold", "basis": "Average of two PSA 9 sales, 2024 and 2025", "url": "https://www.fanaticscollect.com/fixed/57609d12-19c9-11f0-9ac2-06842178952f/2005-pokemon-japanese-zukan-advanced-generation-part-1-vulpix-10-psa-9-mint", "at": "2026-12-23", "h": [["2026-12-23", 48.5]]},
 "3877413212": {"usd": 192.5, "kind": "sold", "basis": "The last CGC 8 sale, Nov 2026", "psa10": 4950, "url": "https://www.pricecharting.com/game/pokemon-fates-collide/lugia-cracked-ice-78", "at": "2026-12-23", "h": [["2026-12-23", 192.5]]},
-"4067735227": {"usd": 50.2, "kind": "sold", "basis": "Average of five CGC 9 sales, 2026", "psa10": 1075.57, "url": "https://www.pricecharting.com/game/pokemon-gym-challenge/misty's-psyduck-1st-edition-90", "at": "2026-12-23", "h": [["2026-12-23", 50.2]]}
+"4067735227": {"usd": 50.2, "kind": "sold", "basis": "Average of five CGC 9 sales, 2026", "psa10": 1075.57, "url": "https://www.pricecharting.com/game/pokemon-gym-challenge/misty's-psyduck-1st-edition-90", "at": "2026-12-23", "h": [["2026-12-23", 50.2]]},
+"6203319017": {"usd": 83.0, "kind": "sold", "basis": "One CGC 8 sale, May 2026", "psa10": 1061, "url": "https://www.pricecharting.com/game/pokemon-japanese-vending/cubone-series-iii-104", "at": "2026-12-23", "h": [["2026-12-23", 83.0]]}
 }}
