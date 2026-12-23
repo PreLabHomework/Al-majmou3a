@@ -18,7 +18,7 @@ const GRADER = {
 };
 const LANG = { EN: 'English', JP: 'Japanese', CN: 'Chinese', KR: 'Korean' };
 const NEED = {
-  wrapped: 'This one was photographed in its bubble wrap, so the number is blurred. A photo without the wrap will fix it.',
+  blur: 'The photo came out blurry, so the number cannot be read. A sharper close-up will fix it.',
   back: 'On this older CGC label the number is printed on the back. A photo of the back will fix it.',
   vertical: 'The number is printed sideways in very small type. A close-up photo will fix it.'
 };
@@ -215,7 +215,7 @@ async function start() {
   const paint = () => { drawTotals(); $('priced').textContent = `Prices last updated ${day(stamp)}. They are price guide estimates built from past sales, before shipping, converted at 3.64 riyals to the dollar.`; };
   paint(); drawChips(); drawShelf();
   const linked = slabs.find(s => s.id === location.hash.slice(1));
-  const best = list.filter(s => s.need !== 'wrapped').slice(0, 14), first = linked || best[Math.floor(Date.now() / 864e5) % best.length];
+  const best = list.filter(s => s.need !== 'blur').slice(0, 14), first = linked || best[Math.floor(Date.now() / 864e5) % best.length];
   now = first; showFlat(); now = null;
   try {
     const [{ createStage }] = await Promise.all([import('./stage.js'), document.fonts.load('600 40px Alexandria'), document.fonts.load('40px Rakkas', '\u0627')]);

@@ -1,8 +1,5 @@
-{"updated":"2026-12-22","source":"PriceCharting","slabs":{
+{"updated":"2026-12-23","source":"PriceCharting","slabs":{
 "cgc-cubone-x":{"usd": 186.71, "kind": "near", "basis": "Grade 8 sales. The guide assumes PSA or Beckett, so CGC can sell for much less", "psa10": 1061, "url": "https://www.pricecharting.com/game/pokemon-japanese-vending/cubone-series-iii-104", "at": "2026-12-21", "h": [["2026-12-21", 186.71]]},
-"cgc-charizard-vstar-swsh262":{"usd": 250, "kind": "sold", "basis": "CGC 10 sales", "psa10": 1046.33, "url": "https://www.pricecharting.com/game/pokemon-promo/charizard-vstar-swsh262", "at": "2026-12-21", "h": [["2026-12-21", 250]]},
-"psa-greninja-xy24":{"usd": 944.29, "kind": "sold", "basis": "Grade 8 sales", "psa10": 2775, "url": "https://www.pricecharting.com/game/pokemon-promo/greninja-xy24", "at": "2026-12-21", "h": [["2026-12-21", 944.29]]},
-"psa-gyarados-xy60":{"usd": 352.5, "kind": "sold", "basis": "Grade 7 sales", "psa10": 4553.27, "url": "https://www.pricecharting.com/game/pokemon-promo/gyarados-xy60", "at": "2026-11-20", "h": [["2026-11-20", 352.5]]},
 "6152103079":{"usd": 114.69, "kind": "near", "basis": "Between grade 8 and grade 9 sales. The guide assumes PSA or Beckett, so CGC can sell for much less", "psa10": 541.65, "url": "https://www.pricecharting.com/game/pokemon-japanese-1997-carddass/wigglytuff-40", "at": "2026-12-07", "h": [["2026-12-07", 114.69]]},
 "6228037241":{"usd": 13, "kind": "near", "basis": "Grade 6 sales. The guide assumes PSA or Beckett, so CGC can sell for much less", "psa10": 375.93, "url": "https://www.pricecharting.com/game/pokemon-japanese-1997-carddass/jigglypuff-39", "at": "2026-11-21", "h": [["2026-11-21", 13]]},
 "154418489":{"usd": 61.38, "kind": "sold", "basis": "Grade 8 sales", "psa10": 1042.56, "url": "https://www.pricecharting.com/game/pokemon-japanese-topsun/ninetales-blue-back-38", "at": "2026-10-03", "h": [["2026-10-03", 61.38]]},
@@ -192,5 +189,11 @@
 "166250699":{"usd": 6.61, "kind": "raw", "basis": "Ungraded card. No grade 9 sales tracked", "url": "https://www.pricecharting.com/game/pokemon-japanese-1998-carddass/ash-&-pikachu-7", "at": "2026-12-21", "h": [["2026-12-21", 6.61]]},
 "160726113":{"usd": 30.16, "kind": "near", "basis": "Grade 8 sales, print version not confirmed", "psa10": 333.71, "url": "https://www.pricecharting.com/game/pokemon-japanese-1996-carddass/vulpix-37", "at": "2026-12-21", "h": [["2026-12-21", 30.16]]},
 "125165757":{"usd": 80.0, "kind": "sold", "basis": "Grade 9 sales", "psa10": 145.79, "url": "https://www.pricecharting.com/game/pokemon-japanese-e-battle-firered-&-leafgreen/gyarados-&-rhydon-t010", "at": "2026-12-22", "h": [["2026-12-22", 80.0]]},
-"125710040":{"usd": 70.0, "kind": "sold", "basis": "Grade 9 sales", "psa10": 113.74, "url": "https://www.pricecharting.com/game/pokemon-japanese-e-battle-firered-&-leafgreen/charizard-a005", "at": "2026-10-06", "h": [["2026-10-06", 70.0]]}
+"125710040":{"usd": 70.0, "kind": "sold", "basis": "Grade 9 sales", "psa10": 113.74, "url": "https://www.pricecharting.com/game/pokemon-japanese-e-battle-firered-&-leafgreen/charizard-a005", "at": "2026-10-06", "h": [["2026-10-06", 70.0]]},
+"6126532038":{"usd": 250, "kind": "sold", "basis": "CGC 10 sales", "psa10": 1046.33, "url": "https://www.pricecharting.com/game/pokemon-promo/charizard-vstar-swsh262", "at": "2026-12-21", "h": [["2026-12-21", 250]]},
+"161867471":{"usd": 944.29, "kind": "sold", "basis": "Grade 8 sales", "psa10": 2775, "url": "https://www.pricecharting.com/game/pokemon-promo/greninja-xy24", "at": "2026-12-21", "h": [["2026-12-21", 944.29]]},
+"153610240":{"usd": 352.5, "kind": "sold", "basis": "Grade 7 sales", "psa10": 4553.27, "url": "https://www.pricecharting.com/game/pokemon-promo/gyarados-xy60", "at": "2026-11-20", "h": [["2026-11-20", 352.5]]},
+"173287272":{"usd": 250, "kind": "near", "basis": "One sale, a CGC 8.5 in Nov 2026", "url": "https://www.pricecharting.com/game/pokemon-japanese-sealdass-series-4/mew-prism-151", "at": "2026-12-22", "h": [["2026-12-22", 250]]},
+"55148549":{"usd": 115.0, "kind": "sold", "basis": "Grade 9 sales for the Spectra version, the last in Jun 2026", "psa10": 1467.86, "url": "https://www.pricecharting.com/game/pokemon-2000-topps-chrome/clefable-spectra-36", "at": "2026-12-23", "h": [["2026-12-23", 115.0]]},
+"0021994178":{"usd": 450, "kind": "near", "basis": "Between grade 7 and grade 8 sales", "url": "https://www.pricecharting.com/game/pokemon-legendary-collection/vulpix-reverse-holo-98", "at": "2026-12-19", "h": [["2026-12-19", 450]]}
 }}
